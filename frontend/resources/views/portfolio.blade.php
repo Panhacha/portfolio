@@ -208,6 +208,32 @@
             filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));
         }
 
+        .about-avatar {
+            width: 78px;
+            height: 78px;
+            border-radius: 20px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            background: #111114;
+            box-shadow:
+                0 14px 34px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .about-avatar:hover {
+            transform: scale(1.05);
+            border-color: rgba(251, 191, 36, 0.65);
+            box-shadow: 0 16px 38px rgba(251, 191, 36, 0.22);
+        }
+        .about-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 18%;
+            display: block;
+        }
+
         .section-title {
             font-size: clamp(28px, 4vw, 42px);
             font-weight: 500;
@@ -1457,11 +1483,8 @@
     <section id="about">
         <div class="container reveal">
             <div class="section-head">
-                <div class="metallic-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M5 20a7 7 0 0 1 14 0"></path>
-                    </svg>
+                <div class="about-avatar">
+                    <img src="/images/profile.jpg" alt="Sao Panha">
                 </div>
                 <h2 class="section-title">About Me</h2>
             </div>

@@ -52,6 +52,7 @@ services:
       - ./frontend/resources/views:/var/www/html/resources/views
       - ./frontend/app/Http/Controllers/PortfolioController.php:/var/www/html/app/Http/Controllers/PortfolioController.php
       - ./frontend/routes/web.php:/var/www/html/routes/web.php
+      - ./frontend/public/images:/var/www/html/public/images
     depends_on:
       - backend
 

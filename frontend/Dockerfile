@@ -17,6 +17,7 @@ RUN composer create-project laravel/laravel . --prefer-dist --no-interaction
 COPY app/Http/Controllers/PortfolioController.php ./app/Http/Controllers/PortfolioController.php
 COPY routes/web.php ./routes/web.php
 COPY resources/views/portfolio.blade.php ./resources/views/portfolio.blade.php
+COPY public/images/ ./public/images/
 
 # Point Apache DocumentRoot to Laravel's public/ directory
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
