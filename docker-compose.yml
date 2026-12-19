@@ -1,0 +1,60 @@
+services:
+  db:
+    build:
+      context: ./DB
+      dockerfile: Dockerfile
+    container_name: project1_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: project1_backend
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: postgres
+      DB_USER: postgres
+      DB_PASS: postgres
+    ports:
+      - "8000:80"
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: project1_frontend
+    environment:
+      APP_URL: http://localhost:8080
+      SESSION_DRIVER: file
+      BACKEND_API_URL: http://backend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend/resources/views:/var/www/html/resources/views
+      - ./frontend/app/Http/Controllers/PortfolioController.php:/var/www/html/app/Http/Controllers/PortfolioController.php
+      - ./frontend/routes/web.php:/var/www/html/routes/web.php
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+
