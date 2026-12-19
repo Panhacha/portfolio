@@ -62,6 +62,20 @@
             -webkit-mask-image: radial-gradient(ellipse 90% 70% at 62% 20%, rgba(0,0,0,0.85), transparent 72%);
         }
 
+        /* Developer Code Stream Background (Formula Stream style) */
+        .code-stream-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+            opacity: 0.42;
+            mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.78) 66%, #000 100%);
+            -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 48%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.78) 66%, #000 100%);
+        }
+
         /* Ambient architectural geometric blocks on the right edge */
         .bg-planes {
             position: fixed;
@@ -1457,6 +1471,7 @@
     </svg>
 
     <div class="bg-halftone"></div>
+    <canvas id="codeStreamBg" class="code-stream-bg" aria-hidden="true"></canvas>
     <div class="bg-planes">
         <div class="bg-plane p1"></div>
         <div class="bg-plane p2"></div>
@@ -2641,6 +2656,280 @@
                     cancelAnimationFrame(raf);
                     raf = 0;
                 }
+            });
+
+            raf = requestAnimationFrame(frame);
+        })();
+
+        // =========================================================
+        // Developer Code Stream Background (Formula Stream style)
+        // Curved parallax lanes of real developer code + pointer lens
+        // =========================================================
+        (function initCodeStreamBg() {
+            const canvas = document.getElementById('codeStreamBg');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const SNIPPETS = [
+                "Route::get('/api/projects', [PortfolioController::class, 'projects']);",
+                "SELECT * FROM projects WHERE is_featured = true;",
+                "docker compose up --build -d",
+                "git push -u origin main",
+                "const res = await fetch('/api/contact');",
+                "O(n log n)",
+                "O(1) hash lookup",
+                "HTTP/2 200 OK",
+                "php artisan optimize:clear",
+                "nginx -t && systemctl reload nginx",
+                "certbot --nginx -d saopanha.duckdns.org",
+                "PDO::ERRMODE_EXCEPTION",
+                "interface Project { id: number; stack: string[]; }",
+                "CREATE TABLE contact_messages (id SERIAL PRIMARY KEY);",
+                "async function deploy(): Promise<void>",
+                "redis.set('projects:v1', payload, 'EX', 300)",
+                "return response()->json($data, 200);",
+                "git rebase -i HEAD~3",
+                "grid-template-columns: repeat(3, minmax(0, 1fr));",
+                "filter_var($email, FILTER_VALIDATE_EMAIL)",
+                "BEGIN; UPDATE inventory SET qty = qty - 1; COMMIT;",
+                "curl -fsSL https://get.docker.com | sh",
+                "export default function Portfolio()",
+                "let d = Math.hypot(dx, dy);",
+                "ssh -i portfolio-key.pem ubuntu@ec2",
+                "EXPLAIN ANALYZE SELECT id FROM tracks;",
+                "try { await db.connect(); } catch (err) { log(err); }",
+                "Array.from(new Set(tags))",
+                "json_decode(file_get_contents('php://input'), true)",
+                "mask-image: linear-gradient(180deg, #000, transparent);",
+                "status: 'production-ready'",
+                "kubectl rollout status deploy/api"
+            ];
+
+            const BASE_RATE = 46;
+            const CURVE_MAX = 0.14;
+            const STRIP_PX = 20;
+            const PUSH_MAX = 0.52;
+            const DENSITY = 16;
+            const CURVE = 46;
+            const GAP = 90;
+            const REACH = 230;
+            const SPEED = 54;
+            const FONT_PX = 18;
+            const TIERS = [
+                { scale: 0.66, alpha: 0.24, rate: 0.52 },
+                { scale: 0.82, alpha: 0.36, rate: 0.72 },
+                { scale: 1.0,  alpha: 0.52, rate: 0.96 },
+                { scale: 1.18, alpha: 0.68, rate: 1.24 }
+            ];
+            const BASE_RGB = [226, 226, 234];
+            const BASE_ALPHA = 0.14;
+            const ACC_RGB = [251, 191, 36]; // warm amber-gold
+            const ACC_ALPHA = 0.48;
+
+            function mulberry32(a) {
+                return function () {
+                    a |= 0;
+                    a = (a + 0x6d2b79f5) | 0;
+                    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+
+            function buildAtlas(px, rgb, dpr) {
+                const cv = document.createElement('canvas');
+                const probe = cv.getContext('2d');
+                const font = `italic 400 ${px}px "JetBrains Mono", ui-monospace, monospace`;
+                probe.font = font;
+                const pad = Math.ceil(px * 0.28);
+                const h = Math.ceil(px * 1.8);
+                const baseline = Math.round(px * 1.2);
+                const widths = SNIPPETS.map((s) => Math.ceil(probe.measureText(s).width));
+                const maxW = Math.max(...widths) + pad * 2;
+                const atlasW = Math.max(1024, Math.ceil(maxW * dpr));
+                const rowH = Math.ceil(h * dpr) + 2;
+                const sprites = [];
+                let cx = 0, cy = 0;
+
+                for (let i = 0; i < SNIPPETS.length; i++) {
+                    const sw = Math.ceil((widths[i] + pad * 2) * dpr);
+                    if (cx + sw > atlasW) { cx = 0; cy += rowH; }
+                    sprites.push({ sx: cx, sy: cy, sw, sh: Math.ceil(h * dpr), w: sw / dpr, h: Math.ceil(h * dpr) / dpr, baseline });
+                    cx += sw + 2;
+                }
+                cv.width = atlasW;
+                cv.height = cy + rowH;
+                const c = cv.getContext('2d');
+                c.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+                c.textBaseline = 'alphabetic';
+                for (let i = 0; i < SNIPPETS.length; i++) {
+                    const s = sprites[i];
+                    c.setTransform(dpr, 0, 0, dpr, s.sx, s.sy);
+                    c.font = font;
+                    c.fillText(SNIPPETS[i], pad, baseline);
+                }
+                return { canvas: cv, sprites };
+            }
+
+            function buildLanes(W, H, bow, atlases) {
+                const rnd = mulberry32(1729);
+                const span = H + Math.abs(bow) * 2 + 80;
+                const step = span / DENSITY;
+                const top = -Math.abs(bow) - 40 + step / 2;
+                const out = [];
+                for (let i = 0; i < DENSITY; i++) {
+                    const tier = Math.floor(rnd() * TIERS.length);
+                    const sprites = atlases[tier].sprites;
+                    const order = SNIPPETS.map((_, k) => k);
+                    for (let k = order.length - 1; k > 0; k--) {
+                        const j = Math.floor(rnd() * (k + 1));
+                        [order[k], order[j]] = [order[j], order[k]];
+                    }
+                    const g = GAP * TIERS[tier].scale;
+                    const items = [];
+                    let x = 0, k = 0;
+                    const maxW = Math.max(...sprites.map((s) => s.w));
+                    while (x < W + maxW + g || k < 3) {
+                        const fi = order[k % order.length];
+                        items.push({ f: fi, x });
+                        x += sprites[fi].w + g;
+                        k++;
+                    }
+                    out.push({
+                        y: top + i * step + (rnd() - 0.5) * step * 0.35,
+                        tier,
+                        items,
+                        cycle: x,
+                        offset: rnd() * x
+                    });
+                }
+                return out;
+            }
+
+            let W = 0, H = 0, dpr = 1;
+            let atlasBase = [], atlasAcc = [], lanes = [];
+            let builtKey = '';
+            const pointer = { tx: 0, ty: 0, x: 0, y: 0, active: false, presence: 0 };
+
+            function rebuild() {
+                dpr = Math.min(2, window.devicePixelRatio || 1);
+                W = window.innerWidth || 1200;
+                H = window.innerHeight || 800;
+                canvas.width = Math.round(W * dpr);
+                canvas.height = Math.round(H * dpr);
+                const aKey = `${dpr}`;
+                if (aKey !== builtKey) {
+                    builtKey = aKey;
+                    atlasBase = TIERS.map((t) => buildAtlas(FONT_PX * t.scale, BASE_RGB, dpr));
+                    atlasAcc = TIERS.map((t) => buildAtlas(FONT_PX * t.scale, ACC_RGB, dpr));
+                }
+                const bow = (CURVE / 100) * CURVE_MAX * H;
+                lanes = buildLanes(W, H, bow, atlasBase);
+            }
+
+            window.addEventListener('resize', rebuild);
+            window.addEventListener('pointermove', (e) => {
+                pointer.tx = e.clientX;
+                pointer.ty = e.clientY;
+                if (!pointer.active && pointer.presence < 0.01) {
+                    pointer.x = e.clientX;
+                    pointer.y = e.clientY;
+                }
+                pointer.active = true;
+            });
+            document.addEventListener('pointerleave', () => { pointer.active = false; });
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => { builtKey = ''; rebuild(); }, () => {});
+            }
+
+            rebuild();
+
+            function laneY(baseY, x, bow, s) {
+                const u = (x - W / 2) / (W / 2);
+                let y = baseY - bow * (1 - u * u);
+                if (s > 0) {
+                    const dx = x - pointer.x;
+                    const dy = y - pointer.y;
+                    const q = (dx * dx + dy * dy) / (REACH * REACH);
+                    if (q < 1) {
+                        const k = 1 - q;
+                        y += dy * s * k * k;
+                    }
+                }
+                return y;
+            }
+
+            let raf = 0, last = -1;
+            function frame(now) {
+                const dt = last < 0 ? 0 : Math.min(0.05, Math.max(0, (now - last) / 1000));
+                last = now;
+                const bow = (CURVE / 100) * CURVE_MAX * H;
+                const ease = 1 - Math.exp(-dt * 10);
+                pointer.x += (pointer.tx - pointer.x) * ease;
+                pointer.y += (pointer.ty - pointer.y) * ease;
+                const pe = 1 - Math.exp(-dt * 5);
+                pointer.presence += ((pointer.active ? 1 : 0) - pointer.presence) * pe;
+                const strength = PUSH_MAX * pointer.presence;
+                const tintAmt = pointer.presence;
+                const rate = (SPEED / 50) * BASE_RATE;
+
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (const lane of lanes) {
+                    const tier = TIERS[lane.tier];
+                    lane.offset = (((lane.offset + dt * rate * tier.rate) % lane.cycle) + lane.cycle) % lane.cycle;
+                    const bSprites = atlasBase[lane.tier];
+                    const aSprites = atlasAcc[lane.tier];
+                    const alphaBase = BASE_ALPHA * tier.alpha;
+                    const alphaAcc = ACC_ALPHA * tier.alpha;
+
+                    for (const it of lane.items) {
+                        const s = bSprites.sprites[it.f];
+                        for (const copy of [0, -lane.cycle]) {
+                            const x0 = it.x + lane.offset + copy;
+                            if (x0 > W || x0 + s.w < 0) continue;
+                            const nStrips = Math.max(1, Math.ceil(s.w / STRIP_PX));
+                            const stripW = s.w / nStrips;
+                            const srcStrip = s.sw / nStrips;
+                            let yL = laneY(lane.y, x0, bow, strength);
+
+                            for (let k = 0; k < nStrips; k++) {
+                                const xl = x0 + k * stripW;
+                                const xr = xl + stripW;
+                                const yR = laneY(lane.y, xr, bow, strength);
+                                if (xr < 0 || xl > W) { yL = yR; continue; }
+                                const slope = (yR - yL) / stripW;
+                                ctx.setTransform(dpr, slope * dpr, 0, dpr, xl * dpr, (yL - s.baseline) * dpr);
+                                const sx = s.sx + k * srcStrip;
+                                ctx.globalAlpha = alphaBase;
+                                ctx.drawImage(bSprites.canvas, sx, s.sy, srcStrip + 0.5, s.sh, 0, 0, stripW + 0.5 / dpr, s.h);
+
+                                if (tintAmt > 0.01) {
+                                    const cxm = xl + stripW / 2;
+                                    const cym = (yL + yR) / 2 - s.baseline * 0.35;
+                                    const q = ((cxm - pointer.x) ** 2 + (cym - pointer.y) ** 2) / (REACH * REACH);
+                                    if (q < 1) {
+                                        const k2 = (1 - q) * (1 - q);
+                                        ctx.globalAlpha = alphaAcc * tintAmt * k2;
+                                        const as = aSprites.sprites[it.f];
+                                        ctx.drawImage(aSprites.canvas, as.sx + k * srcStrip, as.sy, srcStrip + 0.5, as.sh, 0, 0, stripW + 0.5 / dpr, as.h);
+                                    }
+                                }
+                                yL = yR;
+                            }
+                        }
+                    }
+                }
+                ctx.globalAlpha = 1;
+                raf = requestAnimationFrame(frame);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !raf) { last = -1; raf = requestAnimationFrame(frame); }
+                else if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
             });
 
             raf = requestAnimationFrame(frame);
