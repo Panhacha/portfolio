@@ -1166,8 +1166,139 @@
             .collage-tile.t1 { grid-row: span 1; }
             .collage-tile.t4 { grid-column: span 2; flex-direction: column; align-items: flex-start; }
         }
+        /* Interactive Vector Wordmark (Sao Panha) — Originkit WebGL shader style */
+        .vw-stage {
+            position: relative;
+            width: 100%;
+            max-width: 1080px;
+            height: clamp(190px, 24vw, 300px);
+            margin: 18px auto 0;
+            overflow: hidden;
+            cursor: crosshair;
+            user-select: none;
+        }
+        .vw-stage canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .vw-label {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            color: rgba(251, 191, 36, 0.78);
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+            will-change: transform;
+        }
+        .vw-fallback {
+            display: none;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(46px, 10vw, 136px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(180deg, #ffffff 0%, #9ca3af 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .vw-stage.no-gl .vw-fallback { display: flex; }
+        .vw-stage.no-gl canvas, .vw-stage.no-gl .vw-label { display: none; }
+
+        /* Developer Infinite Marquee Ticker Ribbon */
+        .dev-marquee {
+            position: relative;
+            z-index: 2;
+            padding: 24px 0;
+            background: rgba(9, 9, 11, 0.72);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            cursor: default;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .dev-marquee::before,
+        .dev-marquee::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 128px;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .dev-marquee::before {
+            left: 0;
+            background: linear-gradient(90deg, var(--bg-deep) 0%, transparent 100%);
+        }
+        .dev-marquee::after {
+            right: 0;
+            background: linear-gradient(270deg, var(--bg-deep) 0%, transparent 100%);
+        }
+        .dev-marquee-track {
+            display: flex;
+            align-items: center;
+            width: max-content;
+            gap: 52px;
+            padding-right: 52px;
+            animation: devMarqueeScroll 30s linear infinite;
+            will-change: transform;
+        }
+        .dev-marquee:hover .dev-marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes devMarqueeScroll {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+        .marquee-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .marquee-glyph {
+            font-family: var(--mono);
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.14);
+            transition: color 0.5s ease, text-shadow 0.5s ease, transform 0.5s ease;
+        }
+        .marquee-label {
+            font-family: var(--sans);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.42em;
+            color: rgba(255, 255, 255, 0.24);
+            transition: color 0.5s ease, text-shadow 0.5s ease;
+        }
+        .marquee-item:hover .marquee-glyph {
+            color: var(--gold-2);
+            text-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+            transform: scale(1.1);
+        }
+        .marquee-item:hover .marquee-label {
+            color: #ffffff;
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+        }
+
         @media (max-width: 600px) {
             section { padding: 92px 18px 56px; }
+            .dev-marquee::before, .dev-marquee::after { width: 52px; }
+            .dev-marquee-track { gap: 34px; padding-right: 34px; }
             .nav-link { padding: 6px 10px; font-size: 12px; }
             .projects-grid { grid-template-columns: 1fr; }
             .why-two-col { grid-template-columns: 1fr; }
@@ -1279,11 +1410,48 @@
             </div>
         </div>
 
+        <!-- Interactive WebGL Vector Wordmark: SAO PANHA -->
+        <div class="vw-stage" id="vectorWordmarkHost" aria-label="Sao Panha">
+            <canvas id="vectorWordmarkCanvas"></canvas>
+            <div class="vw-label" id="vwLabel0"></div>
+            <div class="vw-label" id="vwLabel1"></div>
+            <div class="vw-label" id="vwLabel2"></div>
+            <div class="vw-fallback">SAO PANHA</div>
+        </div>
+
         <div class="hero-footer-bar">
             <span><strong>Sao Panha</strong> &mdash; Full-Stack Developer</span>
             <span>2026</span>
         </div>
     </section>
+
+    <!-- Infinite Developer Stack Marquee Ribbon -->
+    <div class="dev-marquee" aria-label="Developer technologies marquee">
+        <div class="dev-marquee-track">
+            <!-- Set 1 -->
+            <div class="marquee-item"><span class="marquee-glyph">&lt;/&gt;</span><span class="marquee-label">Laravel</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">{ }</span><span class="marquee-label">PHP 8.2</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">◈</span><span class="marquee-label">PostgreSQL</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">⬡</span><span class="marquee-label">Docker</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">&gt;_</span><span class="marquee-label">Linux</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">λ</span><span class="marquee-label">TypeScript</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">⚛</span><span class="marquee-label">React</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">✦</span><span class="marquee-label">REST API</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">⌘</span><span class="marquee-label">Redis</span></div>
+            <div class="marquee-item"><span class="marquee-glyph">⎇</span><span class="marquee-label">Git</span></div>
+            <!-- Set 2 (duplicate for seamless infinite loop) -->
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">&lt;/&gt;</span><span class="marquee-label">Laravel</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">{ }</span><span class="marquee-label">PHP 8.2</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">◈</span><span class="marquee-label">PostgreSQL</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">⬡</span><span class="marquee-label">Docker</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">&gt;_</span><span class="marquee-label">Linux</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">λ</span><span class="marquee-label">TypeScript</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">⚛</span><span class="marquee-label">React</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">✦</span><span class="marquee-label">REST API</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">⌘</span><span class="marquee-label">Redis</span></div>
+            <div class="marquee-item" aria-hidden="true"><span class="marquee-glyph">⎇</span><span class="marquee-label">Git</span></div>
+        </div>
+    </div>
 
     <!-- ==================== 2. ABOUT ME ==================== -->
     <section id="about">
@@ -1887,6 +2055,459 @@
 
         // Initial render
         renderProjects(projects);
+
+        // =========================================================
+        // Interactive WebGL Vector Wordmark for "SAO PANHA"
+        // (Exact two-channel solid/dotted atlas + 3-handle rig)
+        // =========================================================
+        (function initVectorWordmark() {
+            const host = document.getElementById('vectorWordmarkHost');
+            const canvas = document.getElementById('vectorWordmarkCanvas');
+            const labelEls = [
+                document.getElementById('vwLabel0'),
+                document.getElementById('vwLabel1'),
+                document.getElementById('vwLabel2'),
+            ];
+            if (!host || !canvas) return;
+
+            const TEXT = 'SAO PANHA';
+            const MAX_DPR = 2;
+            const MAX_TEX = 4096;
+            const HANDLES = 3;
+            const CELL_ASPECT = 0.6;
+            const DRIFT_X = 0.08;
+            const DRIFT_Y = 0.04;
+            const DRIFT_RATE = 1.3;
+            const DRIFT_RATE_Y = 1.3 * 1.3;
+            const SWEEP_RATE = 0.5;
+            const SWEEP_BAND = 0.34;
+            const RESNAP = 0.2;
+            const DAMP_REF = 20;
+            const LABEL_MAX = 0.68;
+            const DOT_DIAMETER = 4 / 440;
+            const DOT_PITCH = 12 / 440;
+            const SPREAD = 27; // % of screen width
+            const DAMPING = 60;
+            const REACH_FRAC = 0.24;
+
+            const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+            const fract = (x) => x - Math.floor(x);
+
+            const attrs = {
+                alpha: true,
+                antialias: false,
+                depth: false,
+                stencil: false,
+                premultipliedAlpha: true,
+                powerPreference: 'high-performance',
+            };
+            const gl = canvas.getContext('webgl2', attrs) || canvas.getContext('webgl', attrs);
+            if (!gl) {
+                host.classList.add('no-gl');
+                return;
+            }
+            const isGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+
+            const VERT = `
+                attribute vec2 aPos;
+                varying vec2 vUv;
+                void main() {
+                    vUv = aPos * 0.5 + 0.5;
+                    gl_Position = vec4(aPos, 0.0, 1.0);
+                }
+            `;
+
+            const FRAG = `
+                precision highp float;
+                uniform sampler2D uMap;
+                uniform vec2 uRes;
+                uniform vec2 uAtlas;
+                uniform vec2 uPtr;
+                uniform float uReach;
+                uniform vec3 uText;
+                uniform vec3 uShade;
+                uniform vec4 uAccent;
+                uniform vec2 uV0;
+                uniform vec2 uV1;
+                uniform vec2 uV2;
+                uniform float uHalf;
+                varying vec2 vUv;
+
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+                }
+
+                vec2 blurRG(vec2 uv, float e) {
+                    vec4 sum = vec4(0.0);
+                    for (int i = 0; i < 6; i++) {
+                        float fi = float(i);
+                        float th = radians(fi / 6.0 * 360.0);
+                        vec2 dir = vec2(cos(th), sin(th));
+                        vec2 off = dir * (hash(vec2(fi, uv.x + uv.y)) + e);
+                        sum += texture2D(uMap, uv + off * e);
+                    }
+                    return (sum / 6.0).rg;
+                }
+
+                vec2 segment(vec2 p, vec2 a, vec2 b) {
+                    vec2 ab = b - a;
+                    vec2 ap = p - a;
+                    float t = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-8), 0.0, 1.0);
+                    return vec2(length(ap - ab * t), t);
+                }
+
+                float stroke(float d, float lw, float px) {
+                    return 1.0 - smoothstep(lw, lw + px, d);
+                }
+
+                float dashedLine(vec2 p, vec2 a, vec2 b, float lw, float px) {
+                    vec2 s = segment(p, a, b);
+                    float dash = step(0.5, fract(s.y * length(b - a) * 100.0));
+                    return stroke(s.x, lw, px) * dash;
+                }
+
+                float boxEdge(vec2 p, vec2 c, float h, float lw, float px) {
+                    vec2 q = abs(p - c) - vec2(h);
+                    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+                    return stroke(abs(d), lw, px);
+                }
+
+                void main() {
+                    float aspect = uRes.x / uRes.y;
+                    vec2 E = (vUv * uRes - (uRes - uAtlas) * 0.5) / uAtlas;
+                    float inside = step(0.0, E.x) * step(E.x, 1.0) * step(0.0, E.y) * step(E.y, 1.0);
+                    vec2 safeUv = clamp(E, 0.0, 1.0);
+
+                    float b = clamp(1.0 - E.y * 3.5, 0.0, 1.0) * 0.008;
+                    vec2 soft = blurRG(safeUv, b);
+                    vec2 sharp = blurRG(safeUv, b * 0.1);
+
+                    float d = length((vUv - uPtr) / vec2(1.0, aspect));
+                    float k = 1.0 - pow(smoothstep(0.0, max(uReach, 1e-4), d), 3.0);
+
+                    float mask = mix(soft.r, sharp.g, k) * inside;
+                    vec3 fill = mix(uShade, uText, smoothstep(0.0, 1.0, E.y));
+
+                    vec2 P = vec2(vUv.x * aspect, vUv.y);
+                    float px = 1.0 / uRes.y;
+                    float lw = px * 0.4;
+                    float lines = max(
+                        max(dashedLine(P, uV0, uV1, lw, px), dashedLine(P, uV1, uV2, lw, px)),
+                        dashedLine(P, uV2, uV0, lw, px)
+                    );
+                    float boxes = max(
+                        max(boxEdge(P, uV0, uHalf, lw, px), boxEdge(P, uV1, uHalf, lw, px)),
+                        boxEdge(P, uV2, uHalf, lw, px)
+                    );
+                    float A = max(lines, boxes) * uAccent.a * (1.0 - vUv.y * 0.85);
+
+                    vec4 card = vec4(fill * mask, mask);
+                    vec4 comp = vec4(uAccent.rgb * A, A) + card * (1.0 - A);
+                    gl_FragColor = comp * pow(clamp(E.y, 0.0, 1.0), 0.55);
+                }
+            `;
+
+            function compile(vs, fs) {
+                const make = (type, src) => {
+                    const sh = gl.createShader(type);
+                    gl.shaderSource(sh, src);
+                    gl.compileShader(sh);
+                    return sh;
+                };
+                const p = gl.createProgram();
+                gl.attachShader(p, make(gl.VERTEX_SHADER, vs));
+                gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs));
+                gl.bindAttribLocation(p, 0, 'aPos');
+                gl.linkProgram(p);
+                return p;
+            }
+
+            const prog = compile(VERT, FRAG);
+            const U = {
+                map: gl.getUniformLocation(prog, 'uMap'),
+                res: gl.getUniformLocation(prog, 'uRes'),
+                atlas: gl.getUniformLocation(prog, 'uAtlas'),
+                ptr: gl.getUniformLocation(prog, 'uPtr'),
+                reach: gl.getUniformLocation(prog, 'uReach'),
+                text: gl.getUniformLocation(prog, 'uText'),
+                shade: gl.getUniformLocation(prog, 'uShade'),
+                accent: gl.getUniformLocation(prog, 'uAccent'),
+                v0: gl.getUniformLocation(prog, 'uV0'),
+                v1: gl.getUniformLocation(prog, 'uV1'),
+                v2: gl.getUniformLocation(prog, 'uV2'),
+                half: gl.getUniformLocation(prog, 'uHalf'),
+            };
+
+            const quad = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+            gl.disable(gl.BLEND);
+
+            const tex = gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+            let boxW = Math.max(1, host.offsetWidth);
+            let boxH = Math.max(1, host.offsetHeight);
+            let boxDirty = true;
+            let dpr = 1;
+            let bufW = 0;
+            let bufH = 0;
+            let atlasRatioW = 1;
+            let atlasRatioH = 1;
+            let atlasKey = '';
+
+            function drawFontPx() {
+                return Math.max(36, Math.min(168, boxW * 0.145));
+            }
+
+            function buildAtlas(px) {
+                const probe = document.createElement('canvas').getContext('2d');
+                if (!probe) return null;
+                const family = 'Inter, system-ui, sans-serif';
+                const setFont = (ctx, size) => {
+                    ctx.font = `800 ${size}px ${family}`;
+                    try {
+                        if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.02em';
+                    } catch (_) {}
+                };
+                const measure = (size) => {
+                    setFont(probe, size);
+                    const m = probe.measureText(TEXT);
+                    const asc = m.actualBoundingBoxAscent || size * 0.8;
+                    const desc = m.actualBoundingBoxDescent || size * 0.22;
+                    return { w: Math.max(1, m.width), asc, desc };
+                };
+
+                let fpx = Math.max(8, px * dpr);
+                let m = measure(fpx);
+                let pad = fpx * 0.14;
+                const over = Math.max((m.w + pad * 2) / MAX_TEX, (m.asc + m.desc + pad * 2) / MAX_TEX);
+                if (over > 1) {
+                    fpx = Math.max(8, fpx / over);
+                    m = measure(fpx);
+                    pad = fpx * 0.14;
+                }
+
+                const w = Math.max(1, Math.ceil(m.w + pad * 2));
+                const h = Math.max(1, Math.ceil(m.asc + m.desc + pad * 2));
+                const ac = document.createElement('canvas');
+                ac.width = w;
+                ac.height = h;
+                const ctx = ac.getContext('2d');
+                if (!ctx) return null;
+
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, w, h);
+                setFont(ctx, fpx);
+                ctx.textBaseline = 'alphabetic';
+                ctx.textAlign = 'left';
+                ctx.globalCompositeOperation = 'lighter';
+
+                // Solid fill -> R channel
+                ctx.fillStyle = '#ff0000';
+                ctx.fillText(TEXT, pad, pad + m.asc);
+
+                // Dotted vector outline -> G channel
+                const block = m.asc + m.desc;
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = Math.max(1, block * DOT_DIAMETER);
+                ctx.setLineDash([0, Math.max(2, block * DOT_PITCH)]);
+                ctx.strokeText(TEXT, pad, pad + m.asc);
+
+                const cssPerPx = px / fpx;
+                return { canvas: ac, cssW: w * cssPerPx, cssH: h * cssPerPx };
+            }
+
+            function resize() {
+                boxW = Math.max(1, host.offsetWidth);
+                boxH = Math.max(1, host.offsetHeight);
+                dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
+                const w = Math.max(1, Math.round(boxW * dpr));
+                const h = Math.max(1, Math.round(boxH * dpr));
+                if (w === bufW && h === bufH) return;
+                bufW = w;
+                bufH = h;
+                canvas.width = w;
+                canvas.height = h;
+            }
+
+            function rebuildAtlas() {
+                const px = Math.max(8, drawFontPx());
+                const atlas = buildAtlas(px);
+                if (!atlas) return;
+                atlasRatioW = Math.max(1e-4, atlas.cssW / px);
+                atlasRatioH = Math.max(1e-4, atlas.cssH / px);
+
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+                gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas.canvas);
+                gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+                const cw = atlas.canvas.width;
+                const ch = atlas.canvas.height;
+                const pot = (cw & (cw - 1)) === 0 && (ch & (ch - 1)) === 0;
+                if (isGL2 || pot) {
+                    gl.generateMipmap(gl.TEXTURE_2D);
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+                } else {
+                    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                }
+            }
+
+            const target = { x: -0.5, y: 0.5 };
+            const eased = { x: -0.5, y: 0.5 };
+            const cells = Array.from({ length: HANDLES }, () => ({ x: -0.5, y: 0.5 }));
+            const verts = Array.from({ length: HANDLES }, () => ({ x: -0.5, y: 0.5 }));
+            let hasPointer = false;
+            let sweepClock = 0;
+            let driftT = 0;
+
+            function snap(x, y, cw, ch) {
+                const cx = Math.floor(x / cw);
+                const cy = Math.floor(y / ch);
+                const found = [];
+                for (let i = -1; i <= 1; i++) {
+                    for (let j = -1; j <= 1; j++) {
+                        const px = (cx + i + 0.5) * cw;
+                        const py = (cy + j + 0.5) * ch;
+                        found.push({ x: px, y: py, d: Math.hypot(px - x, py - y) });
+                    }
+                }
+                found.sort((a, b) => a.d - b.d);
+                for (let i = 0; i < HANDLES; i++) {
+                    cells[i].x = found[i + 1].x;
+                    cells[i].y = found[i + 1].y;
+                }
+            }
+
+            host.addEventListener('pointermove', (e) => {
+                hasPointer = true;
+                const r = host.getBoundingClientRect();
+                if (r.width <= 0 || r.height <= 0) return;
+                target.x = (e.clientX - r.left) / r.width;
+                target.y = 1 - (e.clientY - r.top) / r.height;
+            });
+            host.addEventListener('pointerleave', () => {
+                hasPointer = false;
+            });
+
+            const ro = new ResizeObserver(() => { boxDirty = true; });
+            ro.observe(host);
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => { atlasKey = ''; }, () => {});
+            }
+
+            let raf = 0;
+            let last = 0;
+
+            function frame(now) {
+                const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+                last = now;
+
+                if (boxDirty) {
+                    boxDirty = false;
+                    resize();
+                }
+
+                const key = `${dpr}|${Math.ceil(Math.max(8, drawFontPx()) / 32)}`;
+                if (key !== atlasKey) {
+                    atlasKey = key;
+                    rebuildAtlas();
+                }
+
+                const cw = Math.max(0.01, SPREAD / 100);
+                const ch = cw * CELL_ASPECT;
+                const aspect = boxW / boxH;
+                const px = Math.max(8, drawFontPx());
+                const handleSize = Math.min(109, Math.max(46, boxH * 0.28));
+
+                if (!hasPointer) {
+                    const band = (atlasRatioH * px) / boxH;
+                    target.x += dt * SWEEP_RATE;
+                    target.y = (1 - band) / 2 + SWEEP_BAND * band;
+                    if (target.x > 1.45) {
+                        target.x = -0.45;
+                        eased.x = -0.45;
+                    }
+                    sweepClock += dt;
+                    if (sweepClock >= RESNAP) {
+                        sweepClock = 0;
+                        snap(target.x * aspect, target.y, cw, ch);
+                    }
+                } else {
+                    snap(target.x * aspect, target.y, cw, ch);
+                }
+
+                const damp = clamp((DAMPING / 100) * DAMP_REF * dt, 0, 1);
+                eased.x += (target.x - eased.x) * damp;
+                eased.y += (target.y - eased.y) * damp;
+
+                driftT += dt;
+                for (let i = 0; i < HANDLES; i++) {
+                    const c = cells[i];
+                    const sx = Math.round(c.x / cw - 0.5);
+                    const sy = Math.round(c.y / ch - 0.5);
+                    const h1 = fract(Math.sin(sx * 127.1 + sy * 311.7) * 43758.5453);
+                    const h2 = fract(Math.sin(sx * 269.5 + sy * 183.3) * 43758.5453);
+                    verts[i].x = c.x + DRIFT_X * cw * Math.sin(driftT * DRIFT_RATE + h1 * Math.PI * 2);
+                    verts[i].y = c.y + DRIFT_Y * ch * Math.sin(driftT * DRIFT_RATE_Y + h2 * Math.PI * 2);
+                }
+
+                const half = handleSize / 2;
+                for (let i = 0; i < HANDLES; i++) {
+                    const el = labelEls[i];
+                    if (!el) continue;
+                    const bx = verts[i].x / aspect;
+                    const by = verts[i].y;
+                    const gx = Math.round(clamp(bx * 100, 0, 100));
+                    const gy = Math.round(clamp(by * 100, 0, 100));
+                    el.style.transform = `translate(${bx * boxW - half}px, ${(1 - by) * boxH - half - 16}px)`;
+                    el.style.opacity = String(LABEL_MAX);
+                    el.textContent = `${gx}, ${gy}`;
+                }
+
+                gl.viewport(0, 0, bufW, bufH);
+                gl.useProgram(prog);
+                gl.uniform1i(U.map, 0);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+                gl.uniform2f(U.res, boxW, boxH);
+                gl.uniform2f(U.atlas, atlasRatioW * px, atlasRatioH * px);
+                gl.uniform2f(U.ptr, eased.x, eased.y);
+                gl.uniform1f(U.reach, REACH_FRAC);
+                gl.uniform3f(U.text, 0.98, 0.98, 0.99);     // bright white top
+                gl.uniform3f(U.shade, 0.62, 0.64, 0.70);    // metallic silver shade
+                gl.uniform4f(U.accent, 0.984, 0.749, 0.141, 0.58); // warm amber-gold rig
+                gl.uniform2f(U.v0, verts[0].x, verts[0].y);
+                gl.uniform2f(U.v1, verts[1].x, verts[1].y);
+                gl.uniform2f(U.v2, verts[2].x, verts[2].y);
+                gl.uniform1f(U.half, handleSize / 2 / boxH);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+                raf = requestAnimationFrame(frame);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !raf) {
+                    last = 0;
+                    raf = requestAnimationFrame(frame);
+                } else if (document.hidden && raf) {
+                    cancelAnimationFrame(raf);
+                    raf = 0;
+                }
+            });
+
+            raf = requestAnimationFrame(frame);
+        })();
     </script>
 </body>
 </html>
