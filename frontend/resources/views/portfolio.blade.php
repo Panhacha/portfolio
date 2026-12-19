@@ -260,11 +260,114 @@
             padding-bottom: 42px;
         }
         .hero-inner {
-            max-width: 820px;
+            max-width: 1120px;
             margin: auto;
             width: 100%;
             text-align: left;
             padding: 0 12px;
+            display: grid;
+            grid-template-columns: minmax(280px, 410px) minmax(0, 1fr);
+            align-items: center;
+            gap: 44px;
+        }
+        .hero-portrait-col {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 6px;
+        }
+        .hero-portrait-col::before {
+            content: "";
+            position: absolute;
+            width: 82%;
+            height: 70%;
+            top: 10%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.18) 0%, rgba(251, 191, 36, 0.04) 48%, transparent 74%);
+            filter: blur(36px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* Subtle arched hairline halo ring framing the transparent cutout */
+        .hero-portrait-ring {
+            position: absolute;
+            width: 86%;
+            aspect-ratio: 1 / 1;
+            top: 3%;
+            border-radius: 50%;
+            border: 1px solid rgba(251, 191, 36, 0.14);
+            mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 88%);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 88%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .hero-portrait-img {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 430px;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+            /* Silky smooth smoke-like bottom fade — zero hard cut edge */
+            mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,0.8) 66%, rgba(0,0,0,0.35) 80%, rgba(0,0,0,0.06) 92%, transparent 100%);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,0.8) 66%, rgba(0,0,0,0.35) 80%, rgba(0,0,0,0.06) 92%, transparent 100%);
+            filter: contrast(1.04);
+            transition: transform 0.35s ease;
+        }
+        .hero-portrait-img:hover { transform: translateY(-4px); }
+        /* Clean centered hairline gold fade beneath the portrait */
+        .hero-portrait-slash {
+            position: relative;
+            width: 78%;
+            height: 1px;
+            margin-top: -18px;
+            background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.55) 35%, rgba(255, 224, 102, 0.85) 50%, rgba(251, 191, 36, 0.55) 65%, transparent 100%);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .hero-portrait-tag {
+            position: relative;
+            z-index: 3;
+            margin-top: -15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            border-radius: 999px;
+            background: rgba(14, 14, 18, 0.92);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0.04em;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+        }
+        .hero-portrait-tag .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+        }
+        .hero-content-col {
+            min-width: 0;
+        }
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                text-align: center;
+            }
+            .hero-wordmark-row { justify-content: center; }
+            .hero-portrait-img { max-width: 260px; }
         }
         .hero-eyebrow {
             font-size: clamp(22px, 3vw, 34px);
@@ -1383,15 +1486,28 @@
     <!-- ==================== 1. HOME / HERO ==================== -->
     <section id="home" class="hero">
         <div class="hero-inner reveal visible">
-            <div class="hero-eyebrow">Explore my</div>
-            <div class="hero-role">Full-Stack Developer</div>
-            <div class="hero-wordmark-row">
-                <h1 class="hero-wordmark">Portfoli</h1>
-                <div class="hero-gold-seal" aria-hidden="true"><span>&lt;/&gt;</span></div>
+            <!-- Left Column: True Transparent Portrait Cutout with Angled Gold Slash -->
+            <div class="hero-portrait-col">
+                <div class="hero-portrait-ring" aria-hidden="true"></div>
+                <img class="hero-portrait-img" src="/images/profile.png" alt="Sao Panha">
+                <div class="hero-portrait-slash" aria-hidden="true"></div>
+                <div class="hero-portrait-tag">
+                    <span class="dot"></span>
+                    <span>&lt;/&gt; Full-Stack Dev</span>
+                </div>
             </div>
 
-            <!-- 3D Frosted Glass Folder Visual -->
-            <div class="folder-stage">
+            <!-- Right Column: Headline + 3D Frosted Glass Folder -->
+            <div class="hero-content-col">
+                <div class="hero-eyebrow">Explore my</div>
+                <div class="hero-role">Full-Stack Developer</div>
+                <div class="hero-wordmark-row">
+                    <h1 class="hero-wordmark">Portfoli</h1>
+                    <div class="hero-gold-seal" aria-hidden="true"><span>&lt;/&gt;</span></div>
+                </div>
+
+                <!-- 3D Frosted Glass Folder Visual -->
+                <div class="folder-stage">
                 <div class="folder-back"></div>
 
                 <div class="folder-sheet s1">
@@ -1434,6 +1550,7 @@
                 <a href="#projects" class="btn-gold">View Projects &rarr;</a>
                 <a href="#contact" class="btn-ghost">Let's Work Together</a>
             </div>
+            </div> <!-- /.hero-content-col -->
         </div>
 
         <!-- Interactive WebGL Vector Wordmark: SAO PANHA -->
@@ -1484,7 +1601,7 @@
         <div class="container reveal">
             <div class="section-head">
                 <div class="about-avatar">
-                    <img src="/images/profile.jpg" alt="Sao Panha">
+                    <img src="/images/profile.png" alt="Sao Panha">
                 </div>
                 <h2 class="section-title">About Me</h2>
             </div>
@@ -1618,11 +1735,8 @@
     <section id="why">
         <div class="container reveal">
             <div class="section-head">
-                <div class="metallic-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M5 20a7 7 0 0 1 14 0"></path>
-                    </svg>
+                <div class="about-avatar">
+                    <img src="/images/profile.png" alt="Sao Panha">
                 </div>
                 <h2 class="section-title">Why me</h2>
             </div>
@@ -1718,22 +1832,22 @@
                     </p>
 
                     <div class="contact-items">
-                        <a href="mailto:developer@yourdomain.com" class="contact-row">
+                        <a href="mailto:saopanha@gmail.com" class="contact-row">
                             <span class="contact-ico">@</span>
-                            <span>developer@yourdomain.com</span>
+                            <span>saopanha@gmail.com</span>
                         </a>
-                        <a href="tel:+85512345678" class="contact-row">
+                        <a href="tel:+85516220913" class="contact-row">
                             <span class="contact-ico">#</span>
-                            <span>+855 12 345 678</span>
+                            <span>+855 16 220 913</span>
                         </a>
-                        <a href="https://github.com" target="_blank" rel="noopener" class="contact-row">
+                        <a href="https://github.com/Panhacha" target="_blank" rel="noopener" class="contact-row">
                             <span class="contact-ico">&lt;/&gt;</span>
-                            <span>github.com/yourusername</span>
+                            <span>chanro7080@gmail.com/Panha</span>
                         </a>
                     </div>
 
                     <div style="font-size:13px; color:var(--text-secondary);">
-                        Find me on <strong style="color:#fff;">GitHub, LinkedIn &amp; Telegram @devstudio</strong>
+                        Find me on <strong style="color:#fff;">GitHub, LinkedIn &amp; Telegram @Panhacha</strong>
                     </div>
 
                     <div class="contact-brand-row">
